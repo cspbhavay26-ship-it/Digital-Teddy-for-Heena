@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhavay – Heena's Teddy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+/* Background gradient animation */
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, #ffe6f0, #d8b4ff);
+  font-family: 'Pacifico', cursive;
+  overflow: hidden;
+  animation: bgShift 12s ease-in-out infinite;
+}
+
+@keyframes bgShift {
+  0% {background: radial-gradient(circle at center, #ffe6f0, #d8b4ff);}
+  50% {background: radial-gradient(circle at center, #fcdfff, #fbb4f2);}
+  100% {background: radial-gradient(circle at center, #ffe6f0, #d8b4ff);}
+}
+
+/* Container */
+#teddy-container {
+  position: relative;
+  width: 260px;
+  height: 300px;
+  cursor: grab;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Teddy */
+#teddy {
+  width: 100%;
+  transition: transform 0.3s ease, filter 0.3s ease;
+  filter: drop-shadow(0 0 10px #ff9de5) drop-shadow(0 0 20px #ff80bf);
+  transform-origin: center bottom;
+  animation: sway 3s ease-in-out infinite, breathe 4s ease-in-out infinite;
+}
+
+/* Sway and breathing */
+@keyframes sway {
+  0% { transform: rotate(-5deg) scale(1);}
+  50% { transform: rotate(5deg) scale(1.02);}
+  100% { transform: rotate(-5deg) scale(1);}
+}
+@keyframes breathe {
+  0% { transform: scale(1);}
+  50% { transform: scale(1.01);}
+  100% { transform: scale(1);}
+}
+
+/* Message box */
+#message {
+  position: absolute;
+  bottom: -90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 14px;
+  border-radius: 25px;
+  text-align: center;
+  font-size: 16px;
+  color: #ff3366;
+  box-shadow: 0 8px 25px rgba(255,0,128,0.3);
+  line-height: 1.5;
+  backdrop-filter: blur(5px);
+  z-index: 3;
+}
+
+/* Floating hearts with Heena */
+.heart, .sparkle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  animation: floatUp 2s ease forwards;
+  z-index: 1;
+  pointer-events: none;
+}
+.heart { background: pink; font-size: 10px; font-weight: bold; display:flex; justify-content:center; align-items:center; border-radius:50%; color:white;}
+.sparkle { width:10px; height:10px; background:#fff8e7; border-radius:50%; box-shadow:0 0 8px #fff8e7;}
+
+@keyframes floatUp {
+  0% {opacity:1; transform: translate(0,0) scale(0.8);}
+  100% {opacity:0; transform: translate(-30px,-120px) scale(1.2);}
+}
+
+/* Cheeks blush animation */
+@keyframes blushAnim {
+  0% {opacity:0;}
+  50% {opacity:1;}
+  100% {opacity:0;}
+}
+
+</style>
+</head>
+<body>
+
+<div id="teddy-container">
+<svg id="teddy" viewBox="0 0 64 64">
+  <!-- Ears -->
+  <circle cx="16" cy="16" r="8" fill="#F4C2C2"/>
+  <circle cx="48" cy="16" r="8" fill="#F4C2C2"/>
+  <!-- Head -->
+  <circle cx="32" cy="32" r="20" fill="#F4C2C2"/>
+  <!-- Eyes -->
+  <circle id="eye-left" cx="26" cy="28" r="3" fill="#000"/>
+  <circle id="eye-right" cx="38" cy="28" r="3" fill="#000"/>
+  <!-- Cheeks -->
+  <circle id="cheek-left" cx="22" cy="36" r="3" fill="#FFC0CB" opacity="0"/>
+  <circle id="cheek-right" cx="42" cy="36" r="3" fill="#FFC0CB" opacity="0"/>
+  <!-- Nose -->
+  <ellipse cx="32" cy="34" rx="2" ry="1.5" fill="#000"/>
+  <!-- Smile -->
+  <path d="M28,38 Q32,42 36,38" stroke="#000" stroke-width="1" fill="transparent"/>
+  <!-- Body -->
+  <ellipse cx="32" cy="52" rx="14" ry="10" fill="#F4C2C2"/>
+  <!-- Arms -->
+  <ellipse id="arm-left" cx="18" cy="46" rx="4" ry="8" fill="#F4C2C2"/>
+  <ellipse id="arm-right" cx="46" cy="46" rx="4" ry="8" fill="#F4C2C2"/>
+</svg>
+
+<div id="message">Tap Bhavay to see a message 💖</div>
+</div>
+
+<script>
+const teddy=document.getElementById('teddy');
+const message=document.getElementById('message');
+const container=document.getElementById('teddy-container');
+const cheekLeft=document.getElementById('cheek-left');
+const cheekRight=document.getElementById('cheek-right');
+const armLeft=document.getElementById('arm-left');
+const armRight=document.getElementById('arm-right');
+
+let longPressTimer,lastTap=0;
+
+// Messages pools personalized for Heena
+const tapMessages=[
+"Heena, you make my heart skip a beat 💖",
+"Your smile lights up my world, Heena 😘",
+"Heena, you’re my favorite secret 🌸",
+"I love thinking about you, Heena 💫",
+"Heena, every moment with you is magic 💕"
+];
+const longPressMessages=[
+"Heena, I get shy when you’re near 🥰",
+"Every time you touch me, my heart dances 💗",
+"Heena, you’re magical, you know? 😳"
+];
+const doubleTapMessages=[
+"Pssst… Heena, you’re my favorite secret 🌸💗",
+"Heena, I think about you too much 😏"
+];
+const shakeMessages=[
+"Ahhh Heena! Don’t ignore meee 😭 Only you can fix this 💞",
+"Heena! Come back, I need you 💖"
+];
+const ignoreMessages=[
+"Heena… I feel a little lonely without you 🥺",
+"Come play with me, Heena 💕"
+];
+
+// Floating hearts or sparkles
+function createHeart(){
+  const heart=document.createElement('div');
+  heart.classList.add('heart');
+  heart.style.left=Math.random()*220+'px';
+  heart.style.top=Math.random()*150+'px';
+  heart.textContent='💖';
+  container.appendChild(heart);
+  setTimeout(()=>heart.remove(),2000);
+}
+function createSparkle(){
+  const sparkle=document.createElement('div');
+  sparkle.classList.add('sparkle');
+  sparkle.style.left=Math.random()*220+'px';
+  sparkle.style.top=Math.random()*150+'px';
+  container.appendChild(sparkle);
+  setTimeout(()=>sparkle.remove(),2000);
+}
+
+// Random element from array
+function random(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+// Tap
+teddy.addEventListener('click',(e)=>{
+  let now=Date.now();
+  if(now-lastTap<300){ // Double tap
+    message.textContent=random(doubleTapMessages);
+    cheekLeft.style.opacity=1; cheekRight.style.opacity=1;
+    for(let i=0;i<8;i++) createHeart();
+    setTimeout(()=>{cheekLeft.style.opacity=0;cheekRight.style.opacity=0},1200);
+  } else {
+    message.textContent=random(tapMessages);
+    armLeft.setAttribute('transform','rotate(-20 18 46)');
+    armRight.setAttribute('transform','rotate(20 46 46)');
+    createHeart(); createSparkle();
+    setTimeout(()=>{armLeft.setAttribute('transform','rotate(0 18 46)'); armRight.setAttribute('transform','rotate(0 46 46)')},500);
+  }
+  lastTap=now;
+});
+
+// Long press
+teddy.addEventListener('touchstart',()=>{
+  longPressTimer=setTimeout(()=>{
+    message.textContent=random(longPressMessages);
+    cheekLeft.style.animation='blushAnim 1.2s ease'; cheekRight.style.animation='blushAnim 1.2s ease';
+    createHeart();
+  },600);
+});
+teddy.addEventListener('touchend',()=>clearTimeout(longPressTimer));
+teddy.addEventListener('mouseup',()=>clearTimeout(longPressTimer));
+
+// Shake detection
+let lastX=null,lastY=null,lastZ=null;
+let shakeThreshold=15;
+window.addEventListener('devicemotion',e=>{
+  let a=e.accelerationIncludingGravity;
+  if(lastX!==null){
+    let dx=Math.abs(lastX-a.x),dy=Math.abs(lastY-a.y),dz=Math.abs(lastZ-a.z);
+    if(dx+dy+dz>shakeThreshold){
+      message.textContent=random(shakeMessages);
+      teddy.style.transform='rotate(30deg) translateY(20px)';
+      for(let i=0;i<6;i++) createHeart();
+      setTimeout(()=>teddy.style.transform='rotate(0deg) translateY(0)',500);
+    }
+  }
+  lastX=a.x; lastY=a.y; lastZ=a.z;
+});
+
+// Ignore timer
+let ignoreTimeout=setTimeout(()=>{
+  message.textContent=random(ignoreMessages);
+  teddy.style.transform='translateY(-10px)';
+  setTimeout(()=>teddy.style.transform='translateY(0)',500);
+},10000);
+
+function resetIgnoreTimer(){ clearTimeout(ignoreTimeout);
+ignoreTimeout=setTimeout(()=>{ message.textContent=random(ignoreMessages); },10000);}
+teddy.addEventListener('click',resetIgnoreTimer);
+teddy.addEventListener('touchstart',resetIgnoreTimer);
+
+// Drag Teddy
+let isDragging=false;
+teddy.addEventListener('touchmove',e=>{
+  const t=e.touches[0];
+  teddy.style.transform=`translate(${t.clientX-130}px,${t.clientY-150}px) rotate(5deg)`;
+  isDragging=true;
+});
+teddy.addEventListener('touchend',()=>{
+  if(isDragging){teddy.style.transform='translate(0,0) rotate(0)';isDragging=false;}
+});
+
+</script>
+</body>
+</html>
+
+
+
+
